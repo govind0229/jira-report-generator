@@ -1,0 +1,20 @@
+{
+  "jira": {
+    "server": "https://your-company.atlassian.net",
+    "username": "your-email@company.com",
+    "token": "your-api-token",
+    "project_keys": ["PROJ1", "PROJ2"]
+  },
+  "report": {
+    "default_report_format": "pptx",
+    "include_charts": true,
+    "max_users_in_report": 10,
+    "default_date_range_days": 7
+  },
+  "app": {
+    "host": "localhost",
+    "port": 5000,
+    "debug": true,
+    "secret_key": "your-secret-key-change-this"
+  }
+}

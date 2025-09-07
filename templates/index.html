@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Generate JIRA Performance Report
+                </h4>
+            </div>
+            <div class="card-body">
+                <form id="reportForm" method="POST" action="{{ url_for('generate_report') }}">
+                    <!-- Report Type Selection -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Report Type</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="report_type" id="weekly" value="weekly" checked>
+                                <label class="form-check-label" for="weekly">
+                                    Weekly Report
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="report_type" id="custom" value="custom">
+                                <label class="form-check-label" for="custom">
+                                    Custom Date Range
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Report Format</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="format" id="pptx" value="pptx" checked>
+                                <label class="form-check-label" for="pptx">
+                                    <i class="fas fa-file-powerpoint text-warning me-1"></i>
+                                    PowerPoint (.pptx)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="format" id="pdf" value="pdf">
+                                <label class="form-check-label" for="pdf">
+                                    <i class="fas fa-file-pdf text-danger me-1"></i>
+                                    PDF (.pdf)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Date Selection -->
+                    <div id="weekSelection" class="mb-4">
+                        <label for="week_offset" class="form-label fw-bold">Select Week</label>
+                        <select class="form-select" name="week_offset" id="week_offset">
+                            <option value="0">Current Week</option>
+                            <option value="-1">Last Week</option>
+                            <option value="-2">2 Weeks Ago</option>
+                            <option value="-3">3 Weeks Ago</option>
+                            <option value="-4">4 Weeks Ago</option>
+                        </select>
+                    </div>
+
+                    <div id="customDateSelection" class="mb-4" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="start_date" class="form-label fw-bold">Start Date</label>
+                                <input type="date" class="form-control" name="start_date" id="start_date">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="end_date" class="form-label fw-bold">End Date</label>
+                                <input type="date" class="form-control" name="end_date" id="end_date">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project Selection -->
+                    <div class="mb-4">
+                        <label for="project" class="form-label fw-bold">Project (Optional)</label>
+                        <select class="form-select" name="project" id="project">
+                            <option value="">All Projects</option>
+                        </select>
+                        <small class="form-text text-muted">Select a specific project or leave empty for all projects</small>
+                    </div>
+
+                    <!-- User Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Users to Include</label>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <select class="form-select" id="userSelect" multiple size="6">
+                                    <option disabled>Loading users...</option>
+                                </select>
+                                <small class="form-text text-muted">Hold Ctrl/Cmd to select multiple users. Leave empty to include all users.</small>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" id="selectAllUsers">
+                                        <i class="fas fa-check-double me-1"></i>
+                                        Select All
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="clearUsers">
+                                        <i class="fas fa-times me-1"></i>
+                                        Clear Selection
+                                    </button>
+                                    <button type="button" class="btn btn-outline-info btn-sm" id="previewData">
+                                        <i class="fas fa-eye me-1"></i>
+                                        Preview Data
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preview Section -->
+                    <div id="previewSection" class="mb-4" style="display: none;">
+                        <div class="card bg-light">
+                            <div class="card-header">
+                                <h6 class="mb-0">Data Preview</h6>
+                            </div>
+                            <div class="card-body" id="previewContent">
+                                <!-- Preview content will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="generateBtn">
+                            <i class="fas fa-download me-2"></i>
+                            Generate Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-question-circle me-2"></i>
+                    How to Use
+                </h5>
+            </div>
+            <div class="card-body">
+                <ol>
+                    <li><strong>Select Report Type:</strong> Choose between weekly reports or custom date ranges.</li>
+                    <li><strong>Choose Format:</strong> Select PowerPoint for presentations or PDF for documentation.</li>
+                    <li><strong>Filter by Project:</strong> Optionally select a specific JIRA project.</li>
+                    <li><strong>Select Users:</strong> Choose specific team members or leave empty for all users.</li>
+                    <li><strong>Preview:</strong> Use the preview button to verify your data selection.</li>
+                    <li><strong>Generate:</strong> Click generate to download your report.</li>
+                </ol>
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Note:</strong> Reports include ticket status, performance metrics, and trend analysis for the selected period.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load projects
+    loadProjects();
+    
+    // Load users
+    loadUsers();
+    
+    // Toggle date selection based on report type
+    const weeklyRadio = document.getElementById('weekly');
+    const customRadio = document.getElementById('custom');
+    const weekSelection = document.getElementById('weekSelection');
+    const customDateSelection = document.getElementById('customDateSelection');
+    
+    weeklyRadio.addEventListener('change', function() {
+        if (this.checked) {
+            weekSelection.style.display = 'block';
+            customDateSelection.style.display = 'none';
+        }
+    });
+    
+    customRadio.addEventListener('change', function() {
+        if (this.checked) {
+            weekSelection.style.display = 'none';
+            customDateSelection.style.display = 'block';
+        }
+    });
+    
+    // Project change handler
+    document.getElementById('project').addEventListener('change', function() {
+        loadUsers(this.value);
+    });
+    
+    // User selection helpers
+    document.getElementById('selectAllUsers').addEventListener('click', function() {
+        const userSelect = document.getElementById('userSelect');
+        for (let option of userSelect.options) {
+            option.selected = true;
+        }
+    });
+    
+    document.getElementById('clearUsers').addEventListener('click', function() {
+        const userSelect = document.getElementById('userSelect');
+        for (let option of userSelect.options) {
+            option.selected = false;
+        }
+    });
+    
+    // Preview data
+    document.getElementById('previewData').addEventListener('click', function() {
+        previewReportData();
+    });
+    
+    // Form submission
+    document.getElementById('reportForm').addEventListener('submit', function(e) {
+        // Add selected users to form
+        const selectedUsers = Array.from(document.getElementById('userSelect').selectedOptions).map(option => option.value);
+        
+        // Remove existing hidden inputs
+        this.querySelectorAll('input[name="users[]"]').forEach(input => input.remove());
+        
+        // Add new hidden inputs for selected users
+        selectedUsers.forEach(user => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'users[]';
+            input.value = user;
+            this.appendChild(input);
+        });
+        
+        // Show loading state
+        const btn = document.getElementById('generateBtn');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating Report...';
+        btn.disabled = true;
+    });
+});
+
+function loadProjects() {
+    fetch('/api/projects')
+        .then(response => response.json())
+        .then(projects => {
+            const projectSelect = document.getElementById('project');
+            projectSelect.innerHTML = '<option value="">All Projects</option>';
+            
+            projects.forEach(project => {
+                const option = document.createElement('option');
+                option.value = project.key;
+                option.textContent = `${project.key} - ${project.name}`;
+                projectSelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading projects:', error);
+        });
+}
+
+function loadUsers(projectKey = '') {
+    const url = projectKey ? `/api/users?project=${projectKey}` : '/api/users';
+    
+    fetch(url)
+        .then(response => response.json())
+        .then(users => {
+            const userSelect = document.getElementById('userSelect');
+            userSelect.innerHTML = '';
+            
+            users.forEach(user => {
+                if (user.active) {
+                    const option = document.createElement('option');
+                    option.value = user.displayName;
+                    option.textContent = `${user.displayName} (${user.emailAddress})`;
+                    userSelect.appendChild(option);
+                }
+            });
+        })
+        .catch(error => {
+            console.error('Error loading users:', error);
+            document.getElementById('userSelect').innerHTML = '<option disabled>Error loading users</option>';
+        });
+}
+
+function previewReportData() {
+    const form = document.getElementById('reportForm');
+    const formData = new FormData(form);
+    
+    // Build query parameters
+    const params = new URLSearchParams();
+    params.append('report_type', formData.get('report_type'));
+    params.append('project', formData.get('project') || '');
+    
+    if (formData.get('report_type') === 'weekly') {
+        params.append('week_offset', formData.get('week_offset'));
+    } else {
+        params.append('start_date', formData.get('start_date'));
+        params.append('end_date', formData.get('end_date'));
+    }
+    
+    fetch(`/preview?${params.toString()}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('previewContent').innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        ${data.error}
+                    </div>
+                `;
+            } else {
+                document.getElementById('previewContent').innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Report Summary</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Date Range:</strong> ${data.date_range}</li>
+                                <li><strong>Total Tickets:</strong> ${data.team_summary.total_tickets}</li>
+                                <li><strong>Resolved:</strong> ${data.team_summary.resolved_tickets} (${data.team_summary.resolution_rate.toFixed(1)}%)</li>
+                                <li><strong>Active Users:</strong> ${data.user_count}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Top Performers</h6>
+                            <ul class="list-unstyled">
+                                ${data.top_performers.slice(0, 5).map(user => `<li>• ${user}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('previewSection').style.display = 'block';
+        })
+        .catch(error => {
+            console.error('Error previewing data:', error);
+            document.getElementById('previewContent').innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Error loading preview: ${error.message}
+                </div>
+            `;
+            document.getElementById('previewSection').style.display = 'block';
+        });
+}
+</script>
+{% endblock %}

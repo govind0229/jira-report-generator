@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}OAuth Setup Required - JIRA Report Generator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    OAuth Setup Required
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="fas fa-shield-alt fa-3x text-warning mb-3"></i>
+                    <h5>OAuth Authentication Not Configured</h5>
+                    <p class="text-muted">
+                        This application uses OAuth with Okta SSO for secure JIRA access.
+                        Please configure OAuth before proceeding.
+                    </p>
+                </div>
+
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Setup Instructions
+                    </h6>
+                    <ol class="mb-0">
+                        <li>Ensure you have an Okta application configured for OAuth</li>
+                        <li>Open a terminal in the project directory</li>
+                        <li>Run: <code>python setup_oauth.py</code></li>
+                        <li>Follow the configuration prompts</li>
+                        <li>Restart the application</li>
+                        <li>Refresh this page</li>
+                    </ol>
+                </div>
+
+                <div class="alert alert-primary">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-question-circle me-2"></i>
+                        Need Help Setting Up Okta?
+                    </h6>
+                    <p class="mb-2">Run the setup script with option 2 for detailed Okta configuration instructions:</p>
+                    <code>python setup_oauth.py</code>
+                    <p class="mt-2 mb-0">Then select option "2. Show Okta app setup instructions"</p>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">OAuth Configuration Requirements</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Okta Application Settings:</h6>
+                                <ul class="small">
+                                    <li>Application type: Web Application</li>
+                                    <li>Grant types: Authorization Code, Refresh Token</li>
+                                    <li>Redirect URI: <code>http://localhost:5000/oauth/callback</code></li>
+                                    <li>Scopes: openid, profile, email</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Required Information:</h6>
+                                <ul class="small">
+                                    <li>JIRA Base URL</li>
+                                    <li>Okta Domain</li>
+                                    <li>OAuth Client ID</li>
+                                    <li>OAuth Client Secret</li>
+                                    <li>Authorization Server ID</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button onclick="location.reload()" class="btn btn-primary">
+                        <i class="fas fa-sync-alt me-2"></i>
+                        Check Configuration Again
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-lock me-2"></i>
+                    Why OAuth with Okta?
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-shield-check fa-2x text-success mb-2"></i>
+                            <h6>Enhanced Security</h6>
+                            <p class="small text-muted">No need to store or manage JIRA passwords. OAuth tokens are automatically refreshed.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                            <h6>SSO Integration</h6>
+                            <p class="small text-muted">Seamlessly integrates with your existing Okta SSO infrastructure.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-user-check fa-2x text-info mb-2"></i>
+                            <h6>User Context</h6>
+                            <p class="small text-muted">Reports are generated with proper user permissions and context.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

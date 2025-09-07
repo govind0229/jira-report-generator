@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Setup Required - JIRA Report Generator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Setup Required
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-cog fa-3x text-warning mb-3"></i>
+                    <h5>JIRA Credentials Not Configured</h5>
+                    <p class="text-muted">
+                        Before you can generate reports, you need to configure your JIRA credentials.
+                    </p>
+                </div>
+
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Setup Instructions
+                    </h6>
+                    <ol class="text-start mb-0">
+                        <li>Open a terminal in the project directory</li>
+                        <li>Run: <code>python setup_credentials.py</code></li>
+                        <li>Enter your JIRA server URL, username, and API token</li>
+                        <li>Refresh this page after setup is complete</li>
+                    </ol>
+                </div>
+
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Security Note
+                    </h6>
+                    <p class="mb-0">
+                        Your credentials will be encrypted and stored securely. 
+                        Use an API token instead of your password for enhanced security.
+                    </p>
+                </div>
+
+                <div class="mt-4">
+                    <a href="https://id.atlassian.com/manage-profile/security/api-tokens" 
+                       target="_blank" 
+                       class="btn btn-outline-primary me-2">
+                        <i class="fas fa-external-link-alt me-2"></i>
+                        Create API Token
+                    </a>
+                    <button onclick="location.reload()" class="btn btn-primary">
+                        <i class="fas fa-sync-alt me-2"></i>
+                        Refresh Page
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Help -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Need Help?
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>Creating a JIRA API Token:</h6>
+                <ol>
+                    <li>Go to <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank">Atlassian Account Settings</a></li>
+                    <li>Click "Create API token"</li>
+                    <li>Give it a label (e.g., "Report Generator")</li>
+                    <li>Copy the generated token</li>
+                    <li>Use this token in the setup script</li>
+                </ol>
+
+                <h6 class="mt-3">Common Issues:</h6>
+                <ul>
+                    <li><strong>Connection Failed:</strong> Check your server URL format (include https://)</li>
+                    <li><strong>Authentication Error:</strong> Verify your username and API token</li>
+                    <li><strong>Permission Denied:</strong> Ensure your account has access to JIRA projects</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

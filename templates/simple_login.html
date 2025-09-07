@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JIRA Report Generator - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --jira-blue: #0052CC;
+            --jira-light-blue: #4C9AFF;
+            --jira-dark: #172B4D;
+            --jira-gray: #F4F5F7;
+        }
+        
+        body { 
+            background: linear-gradient(135deg, rgba(0, 82, 204, 0.9) 0%, rgba(76, 154, 255, 0.9) 100%), 
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/><circle cx="200" cy="200" r="3" fill="rgba(255,255,255,0.3)"/><circle cx="800" cy="300" r="2" fill="rgba(255,255,255,0.2)"/><circle cx="300" cy="700" r="4" fill="rgba(255,255,255,0.25)"/><circle cx="700" cy="600" r="2" fill="rgba(255,255,255,0.3)"/><circle cx="500" cy="100" r="3" fill="rgba(255,255,255,0.2)"/><circle cx="150" cy="800" r="2" fill="rgba(255,255,255,0.3)"/><circle cx="900" cy="700" r="3" fill="rgba(255,255,255,0.2)"/><rect x="100" y="400" width="8" height="8" fill="rgba(255,255,255,0.15)" transform="rotate(45 104 404)"/><rect x="600" y="200" width="6" height="6" fill="rgba(255,255,255,0.2)" transform="rotate(45 603 203)"/><rect x="800" y="500" width="10" height="10" fill="rgba(255,255,255,0.1)" transform="rotate(45 805 505)"/><rect x="400" y="600" width="7" height="7" fill="rgba(255,255,255,0.25)" transform="rotate(45 403.5 603.5)"/></svg>');
+            background-size: cover, 200px 200px;
+            background-position: center, 0 0;
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%23f8fafc;stop-opacity:0.1"/><stop offset="50%" style="stop-color:%234f46e5;stop-opacity:0.05"/><stop offset="100%" style="stop-color:%230052cc;stop-opacity:0.1"/></linearGradient></defs><rect width="100%" height="100%" fill="url(%23bg)"/><g opacity="0.4"><path d="M50,200 Q200,100 350,200 T650,200" stroke="rgba(0,82,204,0.2)" stroke-width="2" fill="none"/><path d="M100,400 Q250,300 400,400 T700,400" stroke="rgba(76,154,255,0.15)" stroke-width="1.5" fill="none"/><path d="M150,600 Q300,500 450,600 T750,600" stroke="rgba(0,82,204,0.1)" stroke-width="1" fill="none"/></g><g opacity="0.3"><circle cx="900" cy="150" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><circle cx="1050" cy="300" r="60" fill="none" stroke="rgba(0,82,204,0.1)" stroke-width="1"/><circle cx="950" cy="500" r="30" fill="none" stroke="rgba(76,154,255,0.1)" stroke-width="1"/></g><g opacity="0.2"><rect x="800" y="600" width="20" height="20" fill="rgba(255,255,255,0.1)" transform="rotate(45 810 610)"/><rect x="1000" y="100" width="15" height="15" fill="rgba(0,82,204,0.1)" transform="rotate(45 1007.5 107.5)"/><rect x="850" y="350" width="25" height="25" fill="rgba(76,154,255,0.1)" transform="rotate(45 862.5 362.5)"/></g></svg>') center/cover no-repeat;
+            z-index: -1;
+            opacity: 0.6;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { transform: translateX(0) translateY(0) scale(1); }
+            25% { transform: translateX(-10px) translateY(-5px) scale(1.02); }
+            50% { transform: translateX(5px) translateY(-10px) scale(0.98); }
+            75% { transform: translateX(-5px) translateY(5px) scale(1.01); }
+        }
+        
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 8px 20px rgba(0, 82, 204, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, var(--jira-blue) 0%, var(--jira-light-blue) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .brand-logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #ffffff, #e3f2fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .brand-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .brand-subtitle {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        
+        .login-section {
+            padding: 2rem;
+        }
+        
+        .section-title {
+            color: var(--jira-dark);
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 0.5rem;
+            color: var(--jira-blue);
+        }
+        
+        .oauth-section {
+            margin-bottom: 2rem;
+        }
+        
+        .oauth-btn {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+        .oauth-btn i {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        
+        .google-oauth-btn {
+            background: linear-gradient(135deg, #4285F4 0%, #34A853 100%);
+            color: white;
+        }
+        
+        .google-oauth-btn:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(66, 133, 244, 0.3);
+        }
+        
+        .oauth-disabled {
+            background: #e0e0e0;
+            color: #9e9e9e;
+            cursor: not-allowed;
+        }
+        
+        .oauth-disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .saved-accounts-section {
+            margin-bottom: 2rem;
+        }
+        
+        .account-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .saved-account-card {
+            background: linear-gradient(135deg, #ffffff 0%, var(--jira-gray) 100%);
+            border: 2px solid #e3f2fd;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            min-height: 100px;
+        }
+        
+        .saved-account-card:hover {
+            border-color: var(--jira-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 82, 204, 0.15);
+            background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+        }
+        
+        .account-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .account-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--jira-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .account-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        
+        .account-name {
+            font-weight: 600;
+            color: var(--jira-dark);
+            font-size: 0.95rem;
+            line-height: 1.2;
+        }
+        
+        .account-email {
+            color: #666;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        
+        .account-url {
+            color: var(--jira-blue);
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 0.1rem;
+        }
+        
+        .account-actions {
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .saved-account-card:hover .account-actions {
+            opacity: 1;
+        }
+        
+        .btn-delete {
+            background: #ff4757;
+            border: none;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-delete:hover {
+            background: #ff3838;
+            transform: scale(1.1);
+        }
+        
+        .btn-login {
+            background: #28a745;
+            border: none;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            transition: all 0.2s ease;
+            margin-right: 0.25rem;
+        }
+        
+        .btn-login:hover {
+            background: #218838;
+            transform: scale(1.1);
+        }
+        
+        .account-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        
+        .account-status {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.7rem;
+            color: #28a745;
+            margin-top: 0.2rem;
+        }
+        
+        .status-indicator {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #28a745;
+        }
+        
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #dc3545;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            opacity: 0.7;
+        }
+        
+        .btn-delete:hover {
+            background: rgba(220, 53, 69, 0.1);
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        
+        .add-account-btn {
+            background: linear-gradient(135deg, var(--jira-blue) 0%, var(--jira-light-blue) 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .add-account-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 82, 204, 0.3);
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--jira-blue);
+            box-shadow: 0 0 0 0.2rem rgba(0, 82, 204, 0.25);
+        }
+        
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--jira-blue) 0%, var(--jira-light-blue) 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 2rem 0;
+            position: relative;
+        }
+        
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #dee2e6;
+        }
+        
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .setup-instructions {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 1px solid #ffeaa7;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .setup-instructions h6 {
+            color: #856404;
+            margin-bottom: 1rem;
+        }
+        
+        .setup-instructions ol {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+        
+        .setup-instructions li {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .main-card {
+                margin: 1rem;
+                border-radius: 15px;
+            }
+            
+            .login-header, .login-section {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-md-8 col-lg-6">
+                <div class="card main-card">
+                    <!-- Header -->
+                    <div class="login-header">
+                        <div class="brand-logo">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h1 class="brand-title">JIRA Report Generator</h1>
+                        <p class="brand-subtitle">Generate comprehensive reports for your JIRA projects</p>
+                    </div>
+                    
+                    <!-- Main Content -->
+                    <div class="login-section">
+                        <!-- Flash Messages -->
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'info-circle' }} me-2"></i>
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+                        
+                        <!-- Saved Accounts Section -->
+                        {% if saved_users %}
+                        <div class="saved-accounts-section">
+                            <div class="account-grid">
+                                {% for user in saved_users %}
+                                <div class="saved-account-card" role="button" tabindex="0" onkeypress="if(event.key==='Enter') loginWithSavedUser('{{ user.user_id }}')">
+                                    <div class="account-header">
+                                        <div class="account-avatar">
+                                            {{ user.user_id[0].upper() }}
+                                        </div>
+                                        <div class="account-actions">
+                                            <button type="button" class="btn-login" onclick="event.stopPropagation(); loginWithSavedUser('{{ user.user_id }}')" title="Login with this account">
+                                                <i class="fas fa-sign-in-alt"></i>
+                                            </button>
+                                            <button type="button" class="btn-delete" onclick="event.stopPropagation(); deleteAccount('{{ user.user_id }}')" title="Remove account">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="account-info" onclick="loginWithSavedUser('{{ user.user_id }}')">
+                                        <div class="account-name">{{ user.user_id.split('@')[0].replace('_', ' ').title() }}</div>
+                                        <div class="account-email">{{ user.user_id }}</div>
+                                        <div class="account-url">JIRA Account</div>
+                                        <div class="account-status">
+                                            <div class="status-indicator"></div>
+                                            {% if user.auto_login %}
+                                                Quick Login Enabled
+                                            {% else %}
+                                                Password Protected
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="divider">
+                            <span>or</span>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Add Account Section -->
+                        <div class="add-account-section">
+                            <button type="button" class="add-account-btn" data-bs-toggle="modal" data-bs-target="#addAccountModal">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Add JIRA Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Account Modal -->
+    <div class="modal fade" id="addAccountModal" tabindex="-1" aria-labelledby="addAccountModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addAccountModalLabel">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Add New JIRA Account
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addAccountForm" method="POST" action="{{ url_for('login') }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="jira_url" class="form-label">
+                                        <i class="fas fa-link me-2"></i>JIRA URL
+                                    </label>
+                                    <input type="url" class="form-control" id="jira_url" name="jira_url" 
+                                           placeholder="https://yourcompany.atlassian.net" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">
+                                        <i class="fas fa-envelope me-2"></i>Email
+                                    </label>
+                                    <input type="email" class="form-control" id="email" name="email" 
+                                           placeholder="your.email@company.com" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="api_token" class="form-label">
+                                        <i class="fas fa-key me-2"></i>API Token
+                                    </label>
+                                    <input type="password" class="form-control" id="api_token" name="api_token" 
+                                           placeholder="Your JIRA API token" required>
+                                    <div class="form-text">
+                                        Generate from <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank">Atlassian Account Settings</a>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="save_credentials" name="save_credentials" checked>
+                                        <label class="form-check-label" for="save_credentials">
+                                            <i class="fas fa-save me-2"></i>Save account for future use
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="use_password" name="use_password">
+                                        <label class="form-check-label" for="use_password">
+                                            <i class="fas fa-shield-alt me-2"></i>Password protect this account
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="passwordSection" style="display: none;">
+                            <div class="mb-3">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock me-2"></i>Protection Password
+                                </label>
+                                <input type="password" class="form-control" id="password" name="password" 
+                                       placeholder="Enter password to protect credentials">
+                                <div class="form-text">This password will be required to access these credentials</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save & Login
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Suppress VS Code Simple Browser subsystem errors
+        window.addEventListener('error', function(e) {
+            if (e.message && e.message.includes('subsystem status')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+        
+        // Suppress unhandled promise rejections from VS Code APIs
+        window.addEventListener('unhandledrejection', function(e) {
+            if (e.reason && e.reason.message && e.reason.message.includes('UNSUPPORTED_OS')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+        
+        // Toggle password section
+        document.getElementById('use_password').addEventListener('change', function() {
+            const passwordSection = document.getElementById('passwordSection');
+            const passwordInput = document.getElementById('password');
+            
+            if (this.checked) {
+                passwordSection.style.display = 'block';
+                passwordInput.required = true;
+            } else {
+                passwordSection.style.display = 'none';
+                passwordInput.required = false;
+                passwordInput.value = '';
+            }
+        });
+        
+        // Login with saved user
+        function loginWithSavedUser(userId) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ url_for("login") }}';
+            
+            const userIdInput = document.createElement('input');
+            userIdInput.type = 'hidden';
+            userIdInput.name = 'saved_user_id';
+            userIdInput.value = userId;
+            
+            form.appendChild(userIdInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+        
+        // Delete account
+        function deleteAccount(userId) {
+            if (confirm('Are you sure you want to remove this saved account?')) {
+                fetch('{{ url_for("delete_credentials") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ user_id: userId })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Failed to delete account: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    alert('Error: ' + error.message);
+                });
+            }
+        }
+        
+        // Simple error suppression for VS Code browser
+        window.addEventListener('unhandledrejection', function(e) {
+            if (e.reason && e.reason.message === 'UNSUPPORTED_OS') {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

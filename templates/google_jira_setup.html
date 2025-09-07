@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JIRA Setup - JIRA Report Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .setup-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .setup-card {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            max-width: 600px;
+        }
+        .user-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px 10px 0 0;
+            padding: 20px;
+        }
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid white;
+        }
+        .api-token-info {
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-container d-flex align-items-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card setup-card">
+                        <!-- User Info Header -->
+                        <div class="user-info">
+                            <div class="d-flex align-items-center">
+                                {% if user_info.picture %}
+                                <img src="{{ user_info.picture }}" alt="Profile" class="user-avatar me-3">
+                                {% else %}
+                                <div class="user-avatar me-3 d-flex align-items-center justify-content-center bg-light">
+                                    <i class="fas fa-user text-primary"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <h5 class="mb-1">Welcome, {{ user_info.name }}!</h5>
+                                    <p class="mb-0 opacity-75">{{ user_info.email }}</p>
+                                    <small class="opacity-75">Now let's connect to your JIRA instance</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-body p-4">
+                            {% with messages = get_flashed_messages(with_categories=true) %}
+                                {% if messages %}
+                                    {% for category, message in messages %}
+                                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                            {{ message }}
+                                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+
+                            <h6><i class="fas fa-cog"></i> JIRA Connection Setup</h6>
+                            <p class="text-muted mb-4">Connect your Google account to JIRA to start generating reports</p>
+
+                            <form method="POST" action="{{ url_for('google_jira_setup') }}">
+                                <div class="mb-3">
+                                    <label for="jira_url" class="form-label">
+                                        <i class="fas fa-globe"></i> JIRA URL
+                                    </label>
+                                    <input type="text" class="form-control" id="jira_url" name="jira_url" 
+                                           value="{{ jira_url or '' }}" 
+                                           placeholder="company.atlassian.net or https://company.atlassian.net" required>
+                                    <div class="form-text">Your Atlassian instance URL</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="api_token" class="form-label">
+                                        <i class="fas fa-key"></i> API Token
+                                    </label>
+                                    <input type="password" class="form-control" id="api_token" name="api_token" 
+                                           placeholder="Your Atlassian API token" required>
+                                    <div class="form-text">
+                                        <a href="#" data-bs-toggle="collapse" data-bs-target="#apiTokenHelp">
+                                            Need help getting an API token? Click here
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="collapse" id="apiTokenHelp">
+                                    <div class="api-token-info">
+                                        <h6><i class="fas fa-info-circle"></i> How to get your API Token:</h6>
+                                        <ol class="mb-0">
+                                            <li>Go to <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank">
+                                                Atlassian API Tokens</a></li>
+                                            <li>Click "Create API token"</li>
+                                            <li>Give it a label (e.g., "JIRA Report Generator")</li>
+                                            <li>Copy the generated token and paste it above</li>
+                                            <li><strong>Important:</strong> Save the token securely - you won't see it again!</li>
+                                        </ol>
+                                        <div class="mt-2">
+                                            <strong>Note:</strong> Use your Google email address ({{ user_info.email }}) as the username in JIRA.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Save Credentials Option -->
+                                <div class="card mt-3 mb-4">
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="save_credentials" name="save_credentials" checked>
+                                            <label class="form-check-label" for="save_credentials">
+                                                <strong>Save my JIRA credentials</strong>
+                                            </label>
+                                            <div class="form-text">
+                                                This will allow you to quickly access JIRA in future Google logins without re-entering your API token.
+                                                Your credentials are encrypted and linked to your Google account.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-outline-primary" onclick="testConnection()">
+                                        <i class="fas fa-plug"></i> Test Connection
+                                    </button>
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="fas fa-check"></i> Connect to JIRA
+                                    </button>
+                                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left"></i> Back to Login
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function testConnection() {
+            const jiraUrl = document.getElementById('jira_url').value;
+            const apiToken = document.getElementById('api_token').value;
+            const email = '{{ user_info.email }}';
+
+            if (!jiraUrl || !apiToken) {
+                alert('Please fill in all fields before testing connection');
+                return;
+            }
+
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+            button.disabled = true;
+
+            fetch('/api/test_connection', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    jira_url: jiraUrl,
+                    email: email,
+                    api_token: apiToken
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`✅ Connection successful!\nWelcome to JIRA, ${data.user.displayName}`);
+                } else {
+                    alert(`❌ Connection failed:\n${data.error}`);
+                }
+            })
+            .catch(error => {
+                alert(`❌ Connection test failed:\n${error}`);
+            })
+            .finally(() => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>

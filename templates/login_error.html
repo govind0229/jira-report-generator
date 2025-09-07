@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Login Error - JIRA Report Generator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Authentication Error
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-times-circle fa-3x text-danger mb-3"></i>
+                    <h5>Login Failed</h5>
+                    <p class="text-muted">
+                        There was a problem with the OAuth authentication process.
+                    </p>
+                </div>
+
+                <div class="alert alert-danger">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-tools me-2"></i>
+                        Troubleshooting Steps
+                    </h6>
+                    <ol class="text-start mb-0">
+                        <li>Verify your Okta account is active and has JIRA access</li>
+                        <li>Check that the OAuth application is properly configured</li>
+                        <li>Ensure the redirect URI matches: <code>http://localhost:5000/oauth/callback</code></li>
+                        <li>Contact your IT administrator if the problem persists</li>
+                    </ol>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary me-2">
+                        <i class="fas fa-redo me-2"></i>
+                        Try Again
+                    </a>
+                    <button onclick="location.reload()" class="btn btn-outline-secondary">
+                        <i class="fas fa-sync-alt me-2"></i>
+                        Reload Page
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Common Issues
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="accordion" id="troubleshootingAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                OAuth Configuration Issues
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                            <div class="accordion-body">
+                                <ul>
+                                    <li>Verify Client ID and Client Secret are correct</li>
+                                    <li>Check that Authorization Server ID is properly set</li>
+                                    <li>Ensure redirect URI exactly matches OAuth app configuration</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                User Access Issues
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                            <div class="accordion-body">
+                                <ul>
+                                    <li>User must be assigned to the OAuth application in Okta</li>
+                                    <li>User must have access to JIRA through the same domain</li>
+                                    <li>Check if user account is active and not locked</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                Network and Security
+                            </button>
+                        </h2>
+                        <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                            <div class="accordion-body">
+                                <ul>
+                                    <li>Check if corporate firewall is blocking OAuth requests</li>
+                                    <li>Verify localhost:5000 is accessible</li>
+                                    <li>Ensure HTTPS certificates are valid (if applicable)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

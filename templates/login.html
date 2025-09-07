@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Login - JIRA Report Generator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white text-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Login to JIRA Report Generator
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-chart-line fa-4x text-primary mb-3"></i>
+                    <h5>Secure OAuth Authentication</h5>
+                    <p class="text-muted">
+                        Please sign in with your Okta account to access JIRA reports.
+                    </p>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                        <i class="fab fa-okta me-2"></i>
+                        Login with Okta
+                    </a>
+                </div>
+
+                <div class="mt-4">
+                    <small class="text-muted">
+                        <i class="fas fa-shield-alt me-1"></i>
+                        Your login is secured with OAuth 2.0 and Okta SSO
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    What happens when you login?
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <i class="fas fa-external-link-alt fa-2x text-primary mb-2"></i>
+                        <h6>Redirect to Okta</h6>
+                        <small class="text-muted">You'll be safely redirected to your organization's Okta login page</small>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-key fa-2x text-success mb-2"></i>
+                        <h6>Secure Authentication</h6>
+                        <small class="text-muted">Login with your existing company credentials</small>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-chart-bar fa-2x text-info mb-2"></i>
+                        <h6>Access Reports</h6>
+                        <small class="text-muted">Generate and download JIRA performance reports</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
